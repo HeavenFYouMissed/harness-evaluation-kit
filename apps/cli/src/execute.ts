@@ -7,7 +7,7 @@ import {
   type NormalizedRun,
   type Task,
 } from "@hek/core";
-import { scoreRun } from "@hek/evaluator";
+import { extractMetrics, scoreRun } from "@hek/evaluator";
 import {
   collectDiff,
   countChangedFiles,
@@ -101,6 +101,7 @@ export async function executeTask(options: ExecuteOptions): Promise<NormalizedRu
       error: result.error ?? null,
       blockedReason: result.blockedReason ?? null,
       meta: result.meta ?? null,
+      metrics: null,
       status: result.status,
     };
 
@@ -108,6 +109,16 @@ export async function executeTask(options: ExecuteOptions): Promise<NormalizedRu
     const run: NormalizedRun = {
       ...draft,
       ...scored,
+      metrics: extractMetrics({
+        transcript: draft.transcript,
+        toolCalls: draft.toolCalls,
+        diff: draft.diff,
+        durationMs: draft.durationMs,
+        startedAt: draft.startedAt,
+        endedAt: draft.endedAt,
+        tokens: draft.tokens,
+        costUsd: draft.costUsd,
+      }),
     };
     persistRun(run, options.suiteId, root);
     return run;

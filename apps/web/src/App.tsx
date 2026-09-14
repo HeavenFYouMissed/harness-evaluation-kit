@@ -15,6 +15,17 @@ interface Run {
   transcript: Array<{ type?: string; text?: string }>;
   diff: string;
   meta: Record<string, unknown> | null;
+  metrics: {
+    turnCount: number | null;
+    toolCalls: number | null;
+    tokensIn: number | null;
+    tokensOut: number | null;
+    costUsd: number | null;
+    wallClockMs: number | null;
+    diffLines: number | null;
+    stallsRecovered: number | null;
+    unbackedClaims: number | null;
+  } | null;
 }
 
 interface HarnessSummary {
@@ -33,6 +44,16 @@ const LABELS: Record<string, string> = {
   partial: "PARTIAL",
   cancelled: "CANCELLED",
 };
+
+function dash(value: number | null | undefined): string {
+  return value == null ? "—" : String(value);
+}
+
+function cellMetrics(run: Run): string {
+  const metrics = run.metrics;
+  if (!metrics) return "";
+  return `turns ${dash(metrics.turnCount)} · tools ${dash(metrics.toolCalls)} · Δ ${dash(metrics.diffLines)} · stalls ${dash(metrics.stallsRecovered)} · unbacked ${dash(metrics.unbackedClaims)}`;
+}
 
 function formatMeta(run: Run): string {
   const parts = [
@@ -128,11 +149,12 @@ export function App() {
                       <td key={harness}>
                         <button
                           className={run.status}
-                          aria-label={`${task} ${harness} ${LABELS[run.status] ?? run.status}`}
+                          aria-label={`${task} ${harness} ${LABELS[run.status] ?? run.status} ${cellMetrics(run)}`}
                           onClick={() => setSelected(run)}
                         >
                           <span aria-hidden="true">{run.status === "pass" ? "OK" : run.status === "fail" ? "X" : "!"}</span>{" "}
                           {LABELS[run.status] ?? run.status} · {run.durationMs}ms
+                          {cellMetrics(run) ? <span className="metrics">{cellMetrics(run)}</span> : null}
                         </button>
                       </td>
                     );
@@ -164,6 +186,22 @@ export function App() {
                 {selected.taskId} / {selected.harness}
               </h2>
               <p>{formatMeta(selected)}</p>
+              <h3>Metrics</h3>
+              <p>
+                {selected.metrics
+                  ? [
+                      `turns ${dash(selected.metrics.turnCount)}`,
+                      `tools ${dash(selected.metrics.toolCalls)}`,
+                      `tokens in ${dash(selected.metrics.tokensIn)}`,
+                      `tokens out ${dash(selected.metrics.tokensOut)}`,
+                      `cost ${dash(selected.metrics.costUsd)}`,
+                      `wall clock ${dash(selected.metrics.wallClockMs)}ms`,
+                      `diff lines ${dash(selected.metrics.diffLines)}`,
+                      `stalls recovered ${dash(selected.metrics.stallsRecovered)}`,
+                      `unbacked claims ${dash(selected.metrics.unbackedClaims)}`,
+                    ].join(" · ")
+                  : "— (run pnpm hek -- metrics --backfill)"}
+              </p>
               <h3>Transcript</h3>
               <pre>
                 {selected.transcript.map((event) => `${event.type ?? ""}: ${event.text ?? ""}`).join("\n") || "(empty)"}

@@ -27,6 +27,7 @@ function run(partial: Partial<StoredRun> & Pick<StoredRun, "id" | "taskId" | "ha
     failureReason: partial.status === "fail" ? "tests failed" : null,
     blockedReason: partial.status === "blocked" ? "harness offline" : null,
     meta: null,
+    metrics: null,
     ...partial,
   };
 }

@@ -1,4 +1,5 @@
 import type { StoredRun } from "@hek/core";
+import { cellMetricsLine, metricsDetailLines } from "./metrics.ts";
 import { latestPerCell, summarizeRuns, summaryLine } from "./summary.ts";
 
 export function toJson(runs: StoredRun[]): string {
@@ -18,6 +19,14 @@ export function toCsv(runs: StoredRun[]): string {
     "filesChanged",
     "tokens",
     "costUsd",
+    "turnCount",
+    "toolCalls",
+    "tokensIn",
+    "tokensOut",
+    "wallClockMs",
+    "diffLines",
+    "stallsRecovered",
+    "unbackedClaims",
     "failureReason",
   ];
   const rows = runs.map((run) =>
@@ -32,7 +41,15 @@ export function toCsv(runs: StoredRun[]): string {
       String(run.durationMs),
       String(run.filesChanged),
       run.tokens?.total ?? "",
-      run.costUsd ?? "",
+      csvMetric(run.metrics?.costUsd ?? run.costUsd),
+      csvMetric(run.metrics?.turnCount),
+      csvMetric(run.metrics?.toolCalls),
+      csvMetric(run.metrics?.tokensIn),
+      csvMetric(run.metrics?.tokensOut),
+      csvMetric(run.metrics?.wallClockMs),
+      csvMetric(run.metrics?.diffLines),
+      csvMetric(run.metrics?.stallsRecovered),
+      csvMetric(run.metrics?.unbackedClaims),
       csvEscape(run.failureReason ?? run.blockedReason ?? ""),
     ].join(","),
   );
@@ -49,7 +66,10 @@ export function toMarkdown(runs: StoredRun[]): string {
     const cells = harnesses.map((harness) => {
       const run = latest.find((item) => item.taskId === task && item.harness === harness);
       if (!run) return "N/A";
-      return `${statusLabel(run.status)} (${run.durationMs}ms)`;
+      const extras = cellMetricsLine(run.metrics);
+      return extras
+        ? `${statusLabel(run.status)} (${run.durationMs}ms; ${extras})`
+        : `${statusLabel(run.status)} (${run.durationMs}ms)`;
     });
     return [task, ...cells].join(" | ");
   });
@@ -66,6 +86,7 @@ export function toMarkdown(runs: StoredRun[]): string {
         `- tokens: ${run.tokens?.total ?? "N/A"}`,
         `- cost: ${run.costUsd ?? "N/A"}`,
         `- files changed: ${run.filesChanged}`,
+        `- metrics: ${metricsDetailLines(run.metrics).join(" · ")}`,
         `- failure: ${reason}`,
         "",
         "```diff",
@@ -110,4 +131,8 @@ function statusLabel(status: string): string {
 function csvEscape(value: string): string {
   if (!/[,"\n]/.test(value)) return value;
   return `"${value.replaceAll('"', '""')}"`;
+}
+
+function csvMetric(value: number | null | undefined): string {
+  return value == null || Number.isNaN(value) ? "" : String(value);
 }

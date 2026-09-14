@@ -56,6 +56,20 @@ export const TokenUsageSchema = z.object({
   total: z.number().optional(),
 });
 
+export const RunMetricsSchema = z.object({
+  turnCount: z.number().nullable(),
+  toolCalls: z.number().nullable(),
+  tokensIn: z.number().nullable(),
+  tokensOut: z.number().nullable(),
+  costUsd: z.number().nullable(),
+  wallClockMs: z.number().nullable(),
+  diffLines: z.number().nullable(),
+  stallsRecovered: z.number().nullable(),
+  unbackedClaims: z.number().nullable(),
+});
+
+export type RunMetrics = z.infer<typeof RunMetricsSchema>;
+
 export const NormalizedRunSchema = z.object({
   id: z.string(),
   taskId: z.string(),
@@ -84,6 +98,11 @@ export const NormalizedRunSchema = z.object({
   blockedReason: z.string().nullable(),
   /** Harness-specific ids for debugging live runs (V3Code threadId, Cursor agentId/runId). Never secrets. */
   meta: z.record(z.string(), z.unknown()).nullable().default(null),
+  /**
+   * Display-only post-processor output. Never changes status.
+   * Any field that cannot be derived is null (render as "—"), never a guessed 0.
+   */
+  metrics: RunMetricsSchema.nullable().default(null),
 });
 
 export type NormalizedRun = z.infer<typeof NormalizedRunSchema>;

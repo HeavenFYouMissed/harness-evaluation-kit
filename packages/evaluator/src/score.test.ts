@@ -27,6 +27,7 @@ const base = {
   failureReason: null,
   blockedReason: null,
   meta: null,
+  metrics: null,
 };
 
 describe("scoreRun", () => {

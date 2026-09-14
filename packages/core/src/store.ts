@@ -53,12 +53,17 @@ export function closeDb(root?: string): void {
   cached.delete(file);
 }
 
-export function persistRun(run: NormalizedRun, suiteId: string, root?: string): StoredRun {
+export function persistRun(
+  run: NormalizedRun,
+  suiteId: string,
+  root?: string,
+  options?: { createdAt?: string },
+): StoredRun {
   const safe = redactDeep(run);
   const stored: StoredRun = {
     ...safe,
     suiteId,
-    createdAt: new Date().toISOString(),
+    createdAt: options?.createdAt ?? new Date().toISOString(),
   };
   const dir = runDir(run.id, root);
   fs.mkdirSync(dir, { recursive: true });
