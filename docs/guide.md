@@ -75,6 +75,7 @@ Invoke as `pnpm hek -- <command>` (the `--` is required with pnpm).
 | `tasks [--suite smoke]` | List a suite's tasks (id, difficulty, tags, timeout, protected paths). Unknown suite → prints the suite ids. |
 | `doctor` | Read-only environment report; exit code 1 when a required check fails. |
 | `export [--format json,md] [--out .hek/exports]` | Write `runs.json` / `runs.md` (matrix + `## Summary` + per-run diffs) / `runs.csv` from the store. |
+| `metrics --backfill` | Recompute display metrics from stored `transcript.json` / `diff.patch` (does not re-run harnesses or change PASS/FAIL). |
 | `ui [--host 127.0.0.1] [--port 4310]` | Serve the dashboard and `/api/*`. |
 | `adapters` | List adapter ids (`mock`, `v3code-mcp`, `cursor-sdk`). |
 
@@ -118,6 +119,22 @@ Per run, first matching rule wins, top to bottom (`packages/evaluator/src/score.
 | `pass` / `fail` | Tests passed / tests failed. |
 
 The **pass@1** summary (`## Summary` in `hek run` / `runs.md`, the dashboard footer, `/api/summary`) takes the latest run per task × harness cell and reports `pass / (pass + fail)`. Blocked/timeout/error cells are counted separately and never inflate or deflate the rate: `v3code-mcp 0/0 pass · 3 blocked`.
+
+## Metrics (display only)
+
+After scoring, HEK reads `transcript.json` + `diff.patch` (and the stored token fields) and writes a `metrics` object onto the run. These never change PASS/FAIL/BLOCKED. Missing values are `null` and render as `—`, never a guessed 0.
+
+| Field | Meaning |
+| --- | --- |
+| `turnCount` | Assistant turns in the transcript. |
+| `toolCalls` | Tool invocations (`toolCalls` array, else tool events). |
+| `tokensIn` / `tokensOut` / `costUsd` | From the transcript usage payload, else the stored token/cost fields. Never invented. |
+| `wallClockMs` | `durationMs` (or `endedAt - startedAt`). |
+| `diffLines` | Added + removed lines in `diff.patch` (headers ignored). |
+| `stallsRecovered` | Assistant turns that narrated with **no** tool call, then a later turn continued. The "narrate then stop" recovery. |
+| `unbackedClaims` | Result claims (`fixed`, `the test passes`, `confirmed`, …) with **no preceding supporting tool result** (a test/terminal-like tool whose result looks like a pass). Same-round tools after the claim do not count as preceding. |
+
+Old runs: `pnpm hek -- metrics --backfill`.
 
 ## What `meta` records
 

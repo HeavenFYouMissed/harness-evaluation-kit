@@ -116,6 +116,8 @@ export function htmlDashboard(): string {
     th { font-weight:600; }
     a, button { color:inherit; }
     button, a.cell { display:inline-flex; gap:6px; align-items:center; background:none; border:0; padding:0; font:inherit; cursor:pointer; }
+    td button.cell { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+    .metrics { color:var(--muted); font-size:12px; }
     button:focus, a:focus { outline:2px solid var(--focus); outline-offset:2px; }
     .pass { color:var(--pass); }
     .fail { color:var(--fail); }
@@ -140,6 +142,8 @@ export function htmlDashboard(): string {
     <form method="dialog"><button autofocus>Close</button></form>
     <h2 id="detail-title"></h2>
     <p id="detail-meta"></p>
+    <h3>Metrics</h3>
+    <p id="detail-metrics"></p>
     <h3>Transcript</h3>
     <pre id="detail-transcript"></pre>
     <h3>Diff</h3>
@@ -147,6 +151,14 @@ export function htmlDashboard(): string {
   </dialog>
   <script>
     const statusText = { pass:"PASS", fail:"FAIL", blocked:"BLOCKED", timeout:"TIMEOUT", error:"ERROR", partial:"PARTIAL", cancelled:"CANCELLED" };
+    function dash(value) {
+      return value == null ? "—" : String(value);
+    }
+    function cellMetrics(run) {
+      const m = run.metrics;
+      if (!m) return "";
+      return "turns "+dash(m.turnCount)+" · tools "+dash(m.toolCalls)+" · Δ "+dash(m.diffLines)+" · stalls "+dash(m.stallsRecovered)+" · unbacked "+dash(m.unbackedClaims);
+    }
     function icon(status) {
       return status === "pass" ? "OK" : status === "fail" ? "X" : "!";
     }
@@ -166,7 +178,9 @@ export function htmlDashboard(): string {
         const cells = harnesses.map(h => {
           const run = runs.find(r => r.taskId === task && r.harness === h);
           if (!run) return "<td>N/A</td>";
-          return "<td><button class='cell "+run.status+"' data-id='"+run.id+"' aria-label='"+task+" "+h+" "+statusText[run.status]+"'><span aria-hidden=true>"+icon(run.status)+"</span> "+statusText[run.status]+" · "+run.durationMs+"ms</button></td>";
+          const extra = cellMetrics(run);
+          const extraHtml = extra ? "<span class=metrics>"+extra+"</span>" : "";
+          return "<td><button class='cell "+run.status+"' data-id='"+run.id+"' aria-label='"+task+" "+h+" "+statusText[run.status]+" "+extra+"'><span aria-hidden=true>"+icon(run.status)+"</span> "+statusText[run.status]+" · "+run.durationMs+"ms"+extraHtml+"</button></td>";
         }).join("");
         return "<tr><th scope=row>"+task+"</th>"+cells+"</tr>";
       }).join("") || "<tr><td>No runs yet. Execute pnpm hek -- run --suite smoke --adapters mock</td></tr>";
@@ -194,6 +208,10 @@ export function htmlDashboard(): string {
       parts.push(run.failureReason || run.blockedReason || "ok");
       document.getElementById("detail-title").textContent = run.taskId + " / " + run.harness;
       document.getElementById("detail-meta").textContent = parts.join(" · ");
+      const m = run.metrics;
+      document.getElementById("detail-metrics").textContent = m
+        ? ["turns "+dash(m.turnCount), "tools "+dash(m.toolCalls), "tokens in "+dash(m.tokensIn), "tokens out "+dash(m.tokensOut), "cost "+dash(m.costUsd), "wall clock "+dash(m.wallClockMs)+"ms", "diff lines "+dash(m.diffLines), "stalls recovered "+dash(m.stallsRecovered), "unbacked claims "+dash(m.unbackedClaims)].join(" · ")
+        : "— (run pnpm hek -- metrics --backfill)";
       document.getElementById("detail-transcript").textContent = (run.transcript || []).map(e => (e.type || "") + ": " + (e.text || "")).join("\\n") || "(empty)";
       document.getElementById("detail-diff").textContent = run.diff || "(no diff)";
       document.getElementById("detail").showModal();

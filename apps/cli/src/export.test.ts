@@ -30,6 +30,8 @@ const run = (taskId: string, harness: string, status: StoredRun["status"]): Stor
   error: null,
   failureReason: status === "pass" ? null : "tests failed",
   blockedReason: null,
+  meta: null,
+  metrics: null,
 });
 
 describe("exports", () => {
@@ -39,6 +41,9 @@ describe("exports", () => {
     expect(md).toContain("fix-off-by-one");
     expect(md).toContain("PASS");
     expect(md).toContain("BLOCKED");
+    expect(md).toContain("no metrics");
+    expect(toCsv(runs).split("\n")[0]).toContain("stallsRecovered");
+    expect(toCsv(runs).split("\n")[0]).toContain("unbackedClaims");
     expect(toCsv(runs).split("\n")).toHaveLength(3);
   });
 });

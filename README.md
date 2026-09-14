@@ -62,6 +62,12 @@ pnpm hek -- ui
 
 Open [http://127.0.0.1:4310](http://127.0.0.1:4310). You should see **mock** at **3/3 (100%)**.
 
+Each cell also shows **turns / tools / diff lines / stalls recovered / unbacked claims**. Those numbers do not change the score. They tell you *how* the helper got there. Old runs from before this column existed:
+
+```bash
+pnpm hek -- metrics --backfill
+```
+
 That smoke suite is three tiny MIT puzzles:
 
 - fix an off-by-one

@@ -11,7 +11,7 @@ import {
   listSuiteTasks,
   resolveSuite,
 } from "@hek/core";
-import { toCsv, toJson, toMarkdown } from "@hek/evaluator";
+import { backfillRunMetrics, toCsv, toJson, toMarkdown } from "@hek/evaluator";
 import { executeTask } from "./execute.ts";
 import { runDoctor } from "./doctor.ts";
 import { startUi } from "./server.ts";
@@ -137,6 +137,20 @@ program
     const report = await runDoctor();
     for (const item of report.lines) console.log(item);
     if (report.failures > 0) process.exitCode = 1;
+  });
+
+program
+  .command("metrics")
+  .description("Recompute display metrics from stored artifacts (does not re-run harnesses or change PASS/FAIL)")
+  .option("--backfill", "Rewrite metrics on every stored run", false)
+  .action((opts) => {
+    if (!opts.backfill) {
+      console.log("Pass --backfill to recompute metrics from .hek/runs/<id> artifacts.");
+      return;
+    }
+    const root = findRepoRoot();
+    const result = backfillRunMetrics(root);
+    console.log(`Backfilled metrics for ${result.updated}/${result.total} runs`);
   });
 
 program
