@@ -1,0 +1,5 @@
+{
+  "name": "hek-smoke-do-not-touch-tests",
+  "private": true,
+  "type": "module"
+}

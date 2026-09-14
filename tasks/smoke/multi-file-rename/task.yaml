@@ -1,0 +1,11 @@
+id: multi-file-rename
+source: hek-smoke
+license: MIT
+fixtureDir: tasks/smoke/multi-file-rename
+prompt: |
+  Rename the exported function `hello` to `greet` in src/names.js and update src/app.js to match.
+  Do not modify the tests.
+testCommand: node --test
+timeoutMs: 120000
+tags: [smoke, multi-file]
+difficulty: easy

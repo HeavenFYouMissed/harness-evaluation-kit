@@ -1,0 +1,13 @@
+{
+  "name": "@hek/adapters",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hek/core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.17.5"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.turbo
+.hek
+.env
+*.log
+.DS_Store
+coverage
+apps/web/dist
+playwright-report
+test-results
+.cursor

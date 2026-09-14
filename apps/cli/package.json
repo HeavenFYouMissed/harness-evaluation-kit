@@ -1,0 +1,21 @@
+{
+  "name": "@hek/cli",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "hek": "./src/index.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hek/adapters": "workspace:*",
+    "@hek/core": "workspace:*",
+    "@hek/evaluator": "workspace:*",
+    "@hek/runner": "workspace:*",
+    "commander": "^14.0.0",
+    "hono": "^4.9.6",
+    "@hono/node-server": "^1.19.1"
+  }
+}

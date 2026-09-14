@@ -1,0 +1,5 @@
+{
+  "name": "hek-smoke-fix-off-by-one",
+  "private": true,
+  "type": "module"
+}

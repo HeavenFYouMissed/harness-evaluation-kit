@@ -1,0 +1,11 @@
+id: fix-off-by-one
+source: hek-smoke
+license: MIT
+fixtureDir: tasks/smoke/fix-off-by-one
+prompt: |
+  Fix the off-by-one bug in src/add.js so `add(2, 3)` returns 5.
+  Do not modify the tests.
+testCommand: node --test
+timeoutMs: 120000
+tags: [smoke, single-file]
+difficulty: easy
